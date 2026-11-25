@@ -119,31 +119,31 @@ def get_output_video_names(path_to_save_dir):
     """
     Function uses the get_timestamp() function to return a timestamp string to be 
     used in the filename for the output video files. The format is "M-D-Y_H.M.S" 
-    The function then returns path names for the 30-min, intermediate 11.5-hr, and 
+    The function then returns path names for the 30-min, raw 11.5-hr, and 
     the final 12-hr video. Note that this function will create the directory for
     the path you input if it does not already exist and will also create a subdiretory
-    called "intermediate_timelapse_videos" (unless it already exists) to save the 
+    called "raw_timelapse_videos" (unless it already exists) to save the 
     11.5-hr timelapse video inside.
 
     :param path_to_save_dir: path to directory you want to save videos inside
     :type path_to_save_dir: str
 
-    :returns: path names for the 30-min, intermediate 11.5-hr, and the final 12-hr video
+    :returns: path names for the 30-min, raw 11.5-hr, and the final 12-hr video
     :rtype: (str, str, str)
     """
 
     #create directories if they dont already exist
-    os.makedirs(os.path.join(path_to_save_dir, "intermediate_timelapse_videos"), exist_ok=True)
+    os.makedirs(os.path.join(path_to_save_dir, "raw_timelapse_videos"), exist_ok=True)
 
     #get timestamp for filenames
     timestr = get_timestamp()
 
     #generate output file paths
     out_30min = os.path.join(path_to_save_dir, f"{timestr}_30min_continous.mp4")
-    out_intermediate = os.path.join(path_to_save_dir, "intermediate_timelapse_videos", f"{timestr}_11.5hr_timelaspe.h264")
+    out_raw = os.path.join(path_to_save_dir, "raw_timelapse_videos", f"{timestr}_11.5hr_timelaspe.h264")
     out_12hr = os.path.join(path_to_save_dir, f"{timestr}_12hr_timelapse.mp4")
 
-    return out_30min, out_intermediate, out_12hr
+    return out_30min, out_raw, out_12hr
 
 
 
@@ -151,7 +151,7 @@ def get_output_video_names(path_to_save_dir):
 def record_and_process_videos(save_path, lp):
     """
     Function records a 30-min, 30fps video and saves it to the save_path directory
-    then records a 11.5-hr, 1fps timelapse and saves it to the save_path/intermediate_timelapse_videos
+    then records a 11.5-hr, 1fps timelapse and saves it to the save_path/raw_timelapse_videos
     directory. Finally, the function takes every 30th frame from the 30-min video and prepends them to
     the timelapse video to output a final 12-hr, 1fps timelapse saved to the save_path directory. Note
     that if the save_path directory does not exist yet, it will be created.
@@ -172,7 +172,7 @@ def record_and_process_videos(save_path, lp):
     #record 30-min video
     record_video(picam, 1800, 30, lp, name_30)
 
-    #record intermediate timelaspe
+    #record raw timelaspe
     record_video(picam, 41400, 1, lp, name_inter)
 
     #output final 12 hour timelapse
