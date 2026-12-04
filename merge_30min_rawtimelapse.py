@@ -7,7 +7,7 @@
 
 import cv2
 import os, sys
-from record_copulation_assay import merge_videos
+from merge_lib import merge_videos
 
 
 def check_names(vid30min, timelapse):
