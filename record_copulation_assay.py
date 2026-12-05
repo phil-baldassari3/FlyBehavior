@@ -5,12 +5,8 @@
 ./record_copulation_assay.py <lens position> <path/to/save/directory>
 """
 
-from picamera2 import Picamera2
-from libcamera import controls
-import cv2
-import os, sys
-from datetime import datetime
-import pycam2_lib
+import sys
+import pirecord
 
 
 def main():
@@ -23,10 +19,7 @@ def main():
     savepath = str(sys.argv[2])
 
     #run recordings and processing
-    pycam2_lib.record_and_process_videos(savepath, lens_pos)
-
-
-
+    pirecord.record_and_process_videos(savepath, lens_pos)
 
 
 
