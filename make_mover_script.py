@@ -1,5 +1,18 @@
 #!/usr/bin/env python
 
+"""
+Program that recursively iterates through a given directory and finds filenames that
+match a given search term (exact matches). It generates a .sh script to move these files
+to a given directory and outputs this script to stdout so you can redirect it to a file.
+This script can then be used to move all files to this directory.
+
+Usage:
+./make_mover_script.py <search term> <directory to search> <directory to move to> > script.sh
+
+Example output line:
+mv -n <path to file with search match> <directory to move to>
+"""
+
 import os
 import sys
 from collections.abc import Iterator
@@ -90,7 +103,7 @@ def main(search_term: str, search_path: str, trash_path: str) -> None:
 ### RUNNING PROGRAM FROM COMMAND LINE ###
 
 if len(sys.argv[1:]) != 3:
-    sys.exit("ERROR: Incorrect arguments passed.\nUSAGE:\npython make_mover_script.py <search term> <directory to search> <directory to move to> > script.sh")
+    sys.exit("ERROR: Incorrect arguments passed.\nUSAGE:\n./make_mover_script.py <search term> <directory to search> <directory to move to> > script.sh")
 
 main(sys.argv[1], sys.argv[2], sys.argv[3])
 

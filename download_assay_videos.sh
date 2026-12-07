@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+### Script to rsync videos from each Raspberry Pi to my computer
 
 rsync -av rpi-0@10.120.38.220:/home/rpi-0/Desktop/copulation_assays_pi0 /Users/philipbaldassari/Desktop/Phadnis_Lab/mating_behavior/copulation_assay_videos/pi0
 rsync -av rpi-1@10.120.39.111:/home/rpi-1/Desktop/copulation_assays_pi1 /Users/philipbaldassari/Desktop/Phadnis_Lab/mating_behavior/copulation_assay_videos/pi1
