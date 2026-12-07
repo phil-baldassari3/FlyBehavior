@@ -7,7 +7,7 @@
 
 import cv2
 import os, sys
-from merge_lib import merge_videos
+import vidmerge
 
 
 def check_names(vid30min, timelapse):
@@ -60,7 +60,7 @@ def get_final_output_path(vid30min):
 def main():
     """
     Main function that merges the given 30 min video and 11.5 hour timelaspe using the 
-    `merge_videos` function from record_copulation_assay.py. The merged final output video
+    `merge_videos` function from vidmerge.py. The merged final output video
     will be saved int he same directory as the 30 min video
     """
 
@@ -83,7 +83,7 @@ def main():
 
     #merging videos
     print(f"merging {vid30}\nand {rawtimelapse}\nand saving to {merged_vid_path}...")
-    merge_videos(vid30, rawtimelapse, merged_vid_path)
+    vidmerge.merge_videos(vid30, rawtimelapse, merged_vid_path)
     print("Done!")
 
 
