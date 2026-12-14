@@ -1,5 +1,21 @@
 #!/usr/bin/env python
 
+"""
+Python module that takes in a dataframe of Yolo detections from the 
+`run_detector` function in the `detector` module links these detections
+into behavior bouts given certain thresholds.
+
+`annotate_behavior_bouts`: function links detections using `trackpy` and
+returns a dataframe of detections with an additional 'boutID' column
+indicating which detections are part of which bout. The function also
+returns a dataframe detailing summary data for each behavior bout including
+bout duration and bout latency in units of frames
+
+`annotate_video_with_bouts`: function takes the first dataframe output from
+`annotate_behavior_bouts` and annotates the input video with a label on each
+detected behavioral bout to output an annotated mp4 video file
+"""
+
 import trackpy as tp #type: ignore[import-untyped]
 import pandas as pd
 import cv2
