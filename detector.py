@@ -11,7 +11,7 @@ import torch
 import pandas as pd
 
 
-## Classes ###
+### Classes ###
 class Box:
     def __init__(self, frame, bbox, conf):
         """
@@ -100,13 +100,15 @@ def _make_df(list_of_boxes: list[Box]) -> pd.DataFrame:
 ### Module Function ###
 def run_detector(model_file: str, video: str, conf_threshold: float, iou_threshold: float, save_yolo_video: bool=False, computing_device: str="mps") -> pd.DataFrame:
     """
-    
+    Function runs a given YOLO26 single class detection model on an input video and returns
+    a dataframe of detections per frame.
 
     :param model_file: path to pretrained model file (.pt)
     :param video: path to video file to run detection model on
     :param save_yolo_video: (optional, default=False) Do you want to save an output video with annotated detections?
     :param computing_device: (optional, default="mps") What device should the model run on? Default is Apple Metal GPU
 
+    :returns: dataframe with the columns 'frame', 'x1', 'y1', 'x2', 'y2', 'conf', 'x', 'y' and a row for each behavior detection (see `detector.Box` docstring for column definitions)
     """
 
     #set empty list for dections to go into as Box objects
@@ -146,12 +148,15 @@ def run_detector(model_file: str, video: str, conf_threshold: float, iou_thresho
 
 
 
-
 #test
-df = run_detector(
-    "/Users/philipbaldassari/Desktop/yolo_test/best.pt",
-    "/Users/philipbaldassari/Desktop/yolo_test/test_video.mov",
-    0.05, 0.001
-    )
+if __name__ == "__main__":
+    def main():
+        df = run_detector(
+            "/Users/philipbaldassari/Desktop/yolo_test/best.pt",
+            "/Users/philipbaldassari/Desktop/yolo_test/test_video.mov",
+            0.05, 0.001
+            )
 
-df.to_csv("detecttest2.csv", index=False)
+        df.to_csv("detecttest2.csv", index=False)
+
+    main()

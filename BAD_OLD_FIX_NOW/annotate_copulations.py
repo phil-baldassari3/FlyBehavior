@@ -225,6 +225,9 @@ def generate_annotated_video(input_video, linked_df, output_video):
     :returns: None
     """
 
+    #setting annotation color in BGR
+    RED = (0,0,255)
+
     print("Generating annotated video...")
 
     #convert linked dataframe into a dictionary of {frame:[(coordinates)]}
@@ -249,8 +252,8 @@ def generate_annotated_video(input_video, linked_df, output_video):
 
         #add annotations to frame
         for x, y, id in framedictionary[frame_counter]:
-            cv2.circle(frame, (int(x), int(y)), radius=5, color=(0,0,255), thickness=-1)
-            cv2.putText(frame, str(id), (int(x)+7, int(y)+7), cv2.FONT_HERSHEY_SIMPLEX, 1, (0,0,255), 1, cv2.LINE_AA)
+            cv2.circle(frame, (int(x), int(y)), radius=5, color=RED, thickness=-1)
+            cv2.putText(frame, str(id), (int(x)+7, int(y)+7), cv2.FONT_HERSHEY_SIMPLEX, 1, RED, 1, cv2.LINE_AA)
 
         #add frame to new video
         vid_out.write(frame)
