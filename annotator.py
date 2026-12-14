@@ -2,6 +2,7 @@
 
 import trackpy as tp #type: ignore[import-untyped]
 import pandas as pd
+import cv2
 
 
 ### Helper Functions ###
@@ -138,6 +139,34 @@ def _summarize_bouts(bout_track_df: pd.DataFrame) -> pd.DataFrame:
     return summ_df
 
 
+def _convert_bout_df_to_perframe_dict(bout_tracks_df: pd.DataFrame) -> dict[int,list[tuple[float,float,int]]]:
+    """
+    Helper function takes in the linked tracks dataframe from `annotate_behavior_bouts` 
+    and generates a dictionary where the keys are the frame numbers and the values are 
+    lists of (x,y,boutID) tuples for each detection's coordinate. This is so the bouts
+    can be plotted onto a video in the `annotate_video_with_bouts` function.
+
+    :param bout_tracks_df: first returned dataframe from `annotate_behavior_bouts` function
+
+    :returns: dictionary of {frame:[(x,y,boutID)]}
+    """
+
+    #find max frame number
+    last_frame = max(bout_tracks_df["frame"].to_list())
+
+    #making empty dictionary
+    frame_dict: dict[int,list[tuple[float,float,int]]] = {i:[] for i in range(1,last_frame+1)}
+
+    #iterate through dataframe and fill in dictionary
+    for row in bout_tracks_df.itertuples():
+        if isinstance(row.frame, int) and isinstance(row.x, float) and isinstance(row.y, float) and isinstance(row.boutID, int):
+            frame_dict[row.frame].append((row.x, row.y, row.boutID))
+        else:
+            raise TypeError("at least one element of row is incorrent type")
+
+    return frame_dict
+
+
 
 
 ### Module Function ###
@@ -180,6 +209,62 @@ def annotate_behavior_bouts(detection_df: pd.DataFrame, search_radius: int, link
 
 
 
+def annotate_video_with_bouts(input_video: str, bout_tracks_df: pd.DataFrame, output_video: str):
+    """
+    Function outputs an output video with copulation bouts marked.
+    
+    :param input_video: path to video to be annotated
+    :param bout_tracks_df: first returned dataframe from `annotate_behavior_bouts` function
+    :param output_video: path to save annotated output video (use .mp4)
+    """
+
+    #setting annotation color in BGR
+    RED = (0,0,255)
+
+    print("Generating annotated video...")
+
+    #convert linked dataframe into a dictionary of {frame:[(coordinates)]}
+    framedictionary = _convert_bout_df_to_perframe_dict(bout_tracks_df)
+
+    #opening input video
+    vid_in = cv2.VideoCapture(input_video)
+    if not vid_in.isOpened():
+        raise FileNotFoundError(f"Could not open {input_video}")
+    #find input video fps and size
+    fps = vid_in.get(cv2.CAP_PROP_FPS)
+    width = int(vid_in.get(cv2.CAP_PROP_FRAME_WIDTH))
+    height = int(vid_in.get(cv2.CAP_PROP_FRAME_HEIGHT))
+
+    #open output video writer
+    fourcc = cv2.VideoWriter.fourcc(*'mp4v')
+    vid_out = cv2.VideoWriter(output_video, fourcc, fps, (width, height))
+
+    #iterate through input video and output annotated frames
+    frame_counter = 0
+    while vid_in.isOpened():
+        ret, frame  = vid_in.read()
+        if not ret:
+            break
+        frame_counter += 1
+
+        #add annotations to frame
+        for x, y, id in framedictionary[frame_counter]:
+            cv2.circle(frame, (int(x), int(y)), radius=5, color=RED, thickness=-1)
+            cv2.putText(frame, str(id), (int(x)+7, int(y)+7), cv2.FONT_HERSHEY_SIMPLEX, 1, RED, 1, cv2.LINE_AA)
+
+        #add frame to new video
+        vid_out.write(frame)
+
+    vid_in.release()
+    vid_out.release()
+
+
+
+
+
+
+
+
 
 
 
@@ -191,6 +276,9 @@ if __name__ == "__main__":
         tdf, sdf = annotate_behavior_bouts(input_df, 50, 300, 150, conf_threshold=0.5)
         print(tdf)
         print(sdf)
+
+
+        annotate_video_with_bouts("/Users/philipbaldassari/Desktop/yolo_test/test_video.mov", tdf, "/Users/philipbaldassari/Desktop/yolo_test/ann_test_video.mp4")
 
     main()
 
