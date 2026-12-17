@@ -12,7 +12,7 @@ Usage:
 
 import os
 import sys
-import datetime
+from datetime import datetime
 from picamera2 import Picamera2
 import pirecord
 import vidmerge
